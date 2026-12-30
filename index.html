@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>یادگیری از اشتباه‌ها</title>
+<style>
+body{font-family:Tahoma,sans-serif;background:#f1f6fc;color:#24364b;margin:0;line-height:2}
+header{background:#315c87;color:white;text-align:center;padding:25px 12px}
+main{max-width:750px;margin:20px auto;padding:12px}
+.card{background:white;border-radius:16px;padding:20px;margin:15px 0;box-shadow:0 3px 12px #0001}
+button{background:#376b9c;color:white;border:0;border-radius:10px;padding:12px 16px;margin:5px;font:inherit;cursor:pointer}
+button:hover{background:#244d75}
+.option{display:block;width:100%;text-align:right;background:#e8f0f8;color:#24364b}
+#feedback{font-weight:bold;margin-top:12px}
+.hidden{display:none}
+footer{text-align:center;padding:20px;color:#68798b}
+</style>
+</head>
+<body>
+<header>
+<h1>🌱 یادگیری از اشتباه‌ها</h1>
+<p>چهار بازی برای شناخت احساسات و بهتر کردن رفتار</p>
+</header>
+<main>
+<div class="card">
+<h2>سلام، به بازی‌ها خوش آمدی!</h2>
+<p>همه‌ی ما گاهی اشتباه می‌کنیم. مهم این است که از اشتباه‌هایمان یاد بگیریم و برای بهتر شدن تلاش کنیم.</p>
+<p>یکی از بازی‌های زیر را انتخاب کن:</p>
+<div id="menu"></div>
+</div>
+<div class="card hidden" id="game">
+<h2 id="chapter"></h2>
+<p id="question"></p>
+<div id="options"></div>
+<p id="feedback"></p>
+<p id="score"></p>
+<button onclick="nextQuestion()">سؤال بعدی</button>
+<button onclick="showMenu()">بازگشت به فهرست</button>
+</div>
+</main>
+<footer>یادگیری با تمرین و تلاش دوباره بهتر می‌شود 🌼</footer>
+<script>
+const games=[
+{title:"بازی فصل اول: اشتباه یا فرصت یادگیری؟",questions:[
+["اگر در حل یک مسئله اشتباه کنی، چه کار بهتری می‌توانی انجام بدهی؟",["دفتر را ببندی","اشتباه را بررسی کنی و دوباره تلاش کنی","دیگر درس را انجام ندهی"],1],
+["آیا همه‌ی انسان‌ها ممکن است اشتباه کنند؟",["بله، همه ممکن است","نه، فقط کودکان","نه، فقط بزرگ‌ترها"],0],
+["بهترین نگاه به اشتباه چیست؟",["فرصتی برای یادگیری","دلیلی برای ناامیدی","چیزی که باید پنهان شود"],0]
+]},
+{title:"بازی فصل دوم: احساس من چیست؟",questions:[
+["دوستت مدادت را بدون اجازه برداشته است. ممکن است چه احساسی داشته باشی؟",["ناراحتی","خواب‌آلودگی","تشنگی"],0],
+["وقتی عصبانی هستی، کدام کار مناسب‌تر است؟",["داد زدن","کمی مکث کردن و آرام صحبت کردن","هل دادن دیگران"],1],
+["اگر از اشتباهت ناراحتی، چه کار می‌توانی بکنی؟",["احساست را با کلمات بیان کنی","احساست را سر دیگران خالی کنی","با کسی صحبت نکنی"],0]
+]},
+{title:"بازی فصل سوم: چطور جبران کنم؟",questions:[
+["اگر ناخواسته دفتر دوستت را پاره کردی، چه کار کنی؟",["انکار کنی","عذرخواهی کنی و برای جبران کمک کنی","دوستت را سرزنش کنی"],1],
+["عذرخواهی واقعی یعنی چه؟",["گفتن ببخشید و تلاش برای جبران","فقط خندیدن","تکرار همان رفتار"],0],
+["اگر اشتباهت به کسی آسیب زده باشد، چه چیزی مهم است؟",["پذیرفتن مسئولیت و جبران","مقصر دانستن دیگران","نادیده گرفتن موضوع"],0]
+]},
+{title:"بازی فصل چهارم: راه‌حل بهتر",questions:[
+["اگر روش اولت نتیجه نداد، چه کار کنی؟",["برای همیشه رها کنی","راه دیگری پیدا کنی و دوباره تلاش کنی","دیگران را مقصر بدانی"],1],
+["برای اینکه اشتباهت تکرار نشود چه کار مفید است؟",["فکر کردن به علت اشتباه و برنامه‌ریزی","فراموش کردن همه‌چیز","سرزنش کردن خودت"],0],
+["کدام جمله بهتر است؟",["من هیچ‌وقت یاد نمی‌گیرم","می‌توانم از تجربه‌ام یاد بگیرم","تلاش کردن فایده ندارد"],1]
+]}
+];
+let current=0,index=0,points=0,answered=false;
+function showMenu(){
+document.getElementById("game").classList.add("hidden");
+document.getElementById("menu").innerHTML="";
+games.forEach((g,i)=>{
+let b=document.createElement("button");
+b.textContent=g.title;
+b.style.display="block";b.style.width="100%";
+b.onclick=()=>startGame(i);
+document.getElementById("menu").appendChild(b);
+});
+}
+function startGame(i){
+current=i;index=0;points=0;
+document.getElementById("game").classList.remove("hidden");
+showQuestion();
+}
+function showQuestion(){
+let q=games[current].questions[index];
+document.getElementById("chapter").textContent=games[current].title;
+document.getElementById("question").textContent=(index+1)+". "+q[0];
+document.getElementById("options").innerHTML="";
+document.getElementById("feedback").textContent="";
+document.getElementById("score").textContent="امتیاز: "+points;
+answered=false;
+q[1].forEach((a,i)=>{
+let b=document.createElement("button");
+b.className="option";b.textContent=a;
+b.onclick=()=>answer(i);
+document.getElementById("options").appendChild(b);
+});
+}
+function answer(i){
+if(answered)return;
+answered=true;
+let correct=games[current].questions[index][2];
+if(i===correct){
+points++;
+document.getElementById("feedback").textContent="آفرین! پاسخ درست است 🌟";
+}else{
+document.getElementById("feedback").textContent="اشکالی ندارد! پاسخ درست: "+games[current].questions[index][1][correct];
+}
+document.getElementById("score").textContent="امتیاز: "+points;
+}
+function nextQuestion(){
+if(!answered){
+document.getElementById("feedback").textContent="اول یکی از پاسخ‌ها را انتخاب کن.";
+return;
+}
+index++;
+if(index>=games[current].questions.length){
+document.getElementById("question").textContent="🎉 بازی تمام شد! امتیاز تو: "+points+" از 3";
+document.getElementById("options").innerHTML="";
+document.getElementById("feedback").textContent="مهم‌تر از امتیاز، یادگیری از تجربه‌هاست. آفرین که تلاش کردی!";
+document.getElementById("score").textContent="";
+answered=true;
+return;
+}
+showQuestion();
+}
+showMenu();
+</script>
+</body>
+</html>
